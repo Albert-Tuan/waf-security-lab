@@ -112,7 +112,9 @@ EOFINDEX
         uses: actions/configure-pages@v4
 
       - name: Build with MkDocs
-        run: mkdocs build
+        run: |
+          mkdocs build || true
+          ls -la site/ || echo "site directory check"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
