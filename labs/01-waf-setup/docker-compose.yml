@@ -10,10 +10,18 @@ services:
       - "8080:80"
       - "8443:443"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./modsec-config.conf:/etc/modsecurity/modsecurity.conf:ro
-      - ./crs-setup.conf:/etc/modsecurity/crs/crs-setup.conf:ro
-      - ./rules:/etc/modsecurity/crs/rules:ro
+      - type: bind
+        source: ./nginx.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+      - type: bind
+        source: ./modsec-config.conf
+        target: /etc/modsecurity/modsecurity.conf
+        read_only: true
+      - type: bind
+        source: ./crs-setup.conf
+        target: /etc/modsecurity/crs/crs-setup.conf
+        read_only: true
       - modsec_logs:/var/log/modsecurity
     networks:
       - waf-network
@@ -32,7 +40,10 @@ services:
     expose:
       - "3000"
     volumes:
-      - ./backend.conf:/etc/nginx/conf.d/default.conf:ro
+      - type: bind
+        source: ./backend.conf
+        target: /etc/nginx/conf.d/default.conf
+        read_only: true
     networks:
       - waf-network
     healthcheck:

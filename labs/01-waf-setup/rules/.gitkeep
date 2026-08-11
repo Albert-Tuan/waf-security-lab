@@ -1,0 +1,2 @@
+# Custom ModSecurity Rules
+# This directory is mounted to /etc/modsecurity/crs/rules in the container
