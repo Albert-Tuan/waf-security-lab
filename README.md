@@ -225,21 +225,6 @@ After completing this lab, you will understand:
 - [ ] Log analysis for security monitoring
 - [ ] SIEM integration concepts
 
-## CV/Resume Keywords
-
-Add these to your resume when describing this project:
-
-```
-- Web Application Firewall (WAF) deployment
-- ModSecurity configuration and tuning
-- OWASP Top 10 mitigation
-- Intrusion Detection/Prevention
-- Security rule development
-- Log analysis and threat hunting
-- HTTP protocol security
-- Containerization (Docker)
-```
-
 ## Contributing
 
 Contributions are welcome! Please read the contribution guidelines first.
