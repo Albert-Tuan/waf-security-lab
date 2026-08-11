@@ -16,12 +16,12 @@ RUN apk add --no-cache \
 
 # Create directories
 RUN mkdir -p /var/log/modsecurity \
-    && mkdir -p /etc/modsecurity/custom-rules
+    && mkdir -p /etc/modsecurity/custom-rules \
+    && mkdir -p /etc/modsecurity/crs/rules
 
 # Copy custom configurations
 COPY modsec-config.conf /etc/modsecurity/modsecurity.conf
 COPY crs-setup.conf /etc/modsecurity/crs/crs-setup.conf
-COPY rules/*.conf /etc/modsecurity/crs/rules/ || true
 
 # Set permissions
 RUN chown -R nginx:nginx /var/log/modsecurity \
