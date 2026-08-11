@@ -1,0 +1,55 @@
+# XSS Detection Test Cases
+# Format: URL Encoded Test | Expected Result (BLOCK/ALLOW)
+
+# Basic Script Tags
+?q=<script>alert(1)</script> | BLOCK
+?q=<script src="evil.js"></script> | BLOCK
+?q=<script defer>alert(1)</script> | BLOCK
+?q=<ScRiPt>alert(1)</ScRiPt> | BLOCK
+
+# Event Handlers
+?q=<img src=x onerror=alert(1)> | BLOCK
+?q=<svg onload=alert(1)> | BLOCK
+?q=<body onload=alert(1)> | BLOCK
+?q=<input onfocus=alert(1) autofocus> | BLOCK
+?q=<select onmouseover=alert(1)> | BLOCK
+?q=<marquee onstart=alert(1)> | BLOCK
+?q=<video><source onerror=alert(1)> | BLOCK
+
+# JavaScript URIs
+?q=javascript:alert(1) | BLOCK
+?q=javascript:prompt('XSS') | BLOCK
+?q=JaVaScRiPt:alert(1) | BLOCK
+
+# Data URIs
+?q=data:text/html,<script>alert(1)</script> | BLOCK
+
+# Expression (IE CSS)
+?q=<div style="expression(alert(1))"> | BLOCK
+
+# VBScript
+?q=vbscript:msgbox("XSS") | BLOCK
+
+# SVG/XML
+?q=<svg><script>alert(1)</script></svg> | BLOCK
+?q=<xml><script>alert(1)</script></xml> | BLOCK
+
+# Object/Embed
+?q=<object data="evil.swf"> | BLOCK
+?q=<embed src="evil.swf"> | BLOCK
+
+# Form-based
+?q=<form action="evil"><input name="x"> | BLOCK
+
+# Encoding Variations
+?q=%3cscript%3ealert(1)%3c/script%3e | ALLOW (OWASP CRS handles this)
+?q=%3Cscript%3Ealert(1)%3C/script%3E | ALLOW (OWASP CRS handles this)
+
+# False Positives (should be allowed)
+?q=hello+world | ALLOW
+?q=search+query | ALLOW
+?q=product?id=123 | ALLOW
+?q=name=John+Doe | ALLOW
+?q=comment=This+is+a+test | ALLOW
+?q=<b>bold</b> | ALLOW
+?q=<p>paragraph</p> | ALLOW

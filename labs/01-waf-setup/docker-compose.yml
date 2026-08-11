@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  waf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: waf-modsecurity
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./modsec-config.conf:/etc/modsecurity/modsecurity.conf:ro
+      - ./crs-setup.conf:/etc/modsecurity/crs/crs-setup.conf:ro
+      - ./rules:/etc/modsecurity/crs/rules:ro
+      - modsec_logs:/var/log/modsecurity
+    networks:
+      - waf-network
+    environment:
+      - BACKEND_HOST=backend
+      - BACKEND_PORT=3000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    image: nginx:alpine
+    container_name: waf-backend
+    expose:
+      - "3000"
+    volumes:
+      - ./backend.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - waf-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  vulnerable-app:
+    image: raesene/bwapp
+    container_name: bwapp
+    expose:
+      - "80"
+    networks:
+      - waf-network
+
+networks:
+  waf-network:
+    driver: bridge
+
+volumes:
+  modsec_logs:

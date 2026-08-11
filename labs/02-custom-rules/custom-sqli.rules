@@ -1,0 +1,125 @@
+# Custom SQL Injection Detection Rules
+# =====================================
+# Additional SQLi rules for specific applications
+
+# Rule ID Range: 100021-100030
+
+# UNION SELECT Detection
+SecRule ARGS|REQUEST_COOKIES "@rx (?i:\bunion\s+(?:all|distinct)?\s+select\b)" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100021,\
+    msg:'SQLi: UNION SELECT detected',\
+    tag:'sqli',\
+    severity:CRITICAL,\
+    t:none"
+
+# Boolean-based SQLi (OR pattern)
+SecRule ARGS|REQUEST_COOKIES "@rx (?i:\b(or|and)\b\s+\S+\s*(?:=|<|>)\s*\S+)" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100022,\
+    msg:'SQLi: Boolean-based SQLi detected',\
+    tag:'sqli',\
+    severity:CRITICAL,\
+    t:none"
+
+# SQL Comments
+SecRule ARGS|REQUEST_COOKIES "@rx (?:#|--|/\*|\*/)" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100023,\
+    msg:'SQLi: SQL comment detected',\
+    tag:'sqli',\
+    severity:HIGH,\
+    t:none"
+
+# DROP/DELETE/TRUNCATE Detection
+SecRule ARGS|REQUEST_COOKIES "@rx (?i:\b(drop|delete|truncate|alter)\s+(?:table|database|schema)\b)" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100024,\
+    msg:'SQLi: Dangerous SQL command detected',\
+    tag:'sqli',\
+    severity:CRITICAL,\
+    t:none"
+
+# INSERT/UPDATE Detection
+SecRule ARGS|REQUEST_COOKIES "@rx (?i:\b(insert|update)\s+(?:into|set)\b)" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100025,\
+    msg:'SQLi: Data modification attempt detected',\
+    tag:'sqli',\
+    severity:HIGH,\
+    t:none"
+
+# Sleep/Delay Functions
+SecRule ARGS|REQUEST_COOKIES "@rx (?i:\b(sleep|wait|benchmark|delay)\s*\()" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100026,\
+    msg:'SQLi: Time-based blind SQLi detected',\
+    tag:'sqli',\
+    severity:CRITICAL,\
+    t:none"
+
+# System Table Access
+SecRule ARGS|REQUEST_COOKIES "@rx (?i:\b(select|from)\s+(?:information_schema|mysql\.user|pg_catalog|sysobjects|syscat)\b)" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100027,\
+    msg:'SQLi: System table access detected',\
+    tag:'sqli',\
+    severity:CRITICAL,\
+    t:none"
+
+# Stacked Queries (semicolon)
+SecRule ARGS|REQUEST_COOKIES "@rx ;\s*\w+\s*\(" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100028,\
+    msg:'SQLi: Potential stacked queries detected',\
+    tag:'sqli',\
+    severity:HIGH,\
+    t:none"
+
+# Hex/Char Conversion
+SecRule ARGS|REQUEST_COOKIES "@rx (?i:\b(0x[0-9a-f]+|char\s*\()" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100029,\
+    msg:'SQLi: Hex/Char encoding detected',\
+    tag:'sqli',\
+    severity:MEDIUM,\
+    t:none"
+
+# Subquery Detection
+SecRule ARGS|REQUEST_COOKIES "@rx (?i:\bexists\s*\()" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100030,\
+    msg:'SQLi: Subquery detected',\
+    tag:'sqli',\
+    severity:MEDIUM,\
+    t:none"

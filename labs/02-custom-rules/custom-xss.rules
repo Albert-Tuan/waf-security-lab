@@ -1,0 +1,130 @@
+# Custom XSS Detection Rules
+# ============================
+# Additional XSS rules for specific applications
+
+# Rule ID Range: 100001-100010
+
+# Basic Script Tag Detection
+SecRule ARGS "@rx <script[^>]*>.*?</script\s*>" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100011,\
+    msg:'XSS: Script tag detected',\
+    tag:'xss',\
+    severity:CRITICAL,\
+    t:none,\
+    t:htmlEntityDecode"
+
+# Event Handler Detection
+SecRule ARGS "@rx \bon\w+\s*=" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100012,\
+    msg:'XSS: Event handler detected',\
+    tag:'xss',\
+    severity:CRITICAL,\
+    t:none,\
+    t:lowercase"
+
+# JavaScript URI Detection
+SecRule ARGS "@rx javascript\s*:" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100013,\
+    msg:'XSS: JavaScript URI detected',\
+    tag:'xss',\
+    severity:CRITICAL,\
+    t:none,\
+    t:lowercase"
+
+# Data URI Detection
+SecRule ARGS "@rx data\s*:\s*text/html" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100014,\
+    msg:'XSS: Data URI with HTML detected',\
+    tag:'xss',\
+    severity:CRITICAL,\
+    t:none"
+
+# Expression Detection (IE CSS)
+SecRule ARGS "@rx expression\s*\(" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100015,\
+    msg:'XSS: CSS expression detected',\
+    tag:'xss',\
+    severity:HIGH,\
+    t:none,\
+    t:lowercase"
+
+# VBScript URI Detection
+SecRule ARGS "@rx vbscript\s*:" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100016,\
+    msg:'XSS: VBScript URI detected',\
+    tag:'xss',\
+    severity:HIGH,\
+    t:none,\
+    t:lowercase"
+
+# SVG/XML Based XSS
+SecRule ARGS "@rx <svg[^>]*>" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100017,\
+    msg:'XSS: SVG element detected',\
+    tag:'xss',\
+    severity:MEDIUM,\
+    t:none"
+
+# Object Tag Detection
+SecRule ARGS "@rx <object[^>]*>" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100018,\
+    msg:'XSS: Object tag detected',\
+    tag:'xss',\
+    severity:HIGH,\
+    t:none"
+
+# Embed Tag Detection
+SecRule ARGS "@rx <embed[^>]*>" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100019,\
+    msg:'XSS: Embed tag detected',\
+    tag:'xss',\
+    severity:HIGH,\
+    t:none"
+
+# Form-based XSS
+SecRule ARGS "@rx <form[^>]*>.*?<input" \
+    "phase:2,\
+    log,\
+    deny,\
+    status:403,\
+    id:100020,\
+    msg:'XSS: Potential form-based XSS detected',\
+    tag:'xss',\
+    severity:MEDIUM,\
+    t:none"

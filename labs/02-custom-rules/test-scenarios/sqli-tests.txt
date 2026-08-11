@@ -1,0 +1,54 @@
+# SQL Injection Test Cases
+# Format: URL Encoded Test | Expected Result (BLOCK/ALLOW)
+
+# UNION-based SQLi
+?id=1 UNION SELECT NULL-- | BLOCK
+?id=1 UNION ALL SELECT username,password FROM users-- | BLOCK
+?id=1 UNION SELECT 1,2,3,4-- | BLOCK
+
+# Boolean-based SQLi
+?id=1' OR '1'='1 | BLOCK
+?id=1" OR "1"="1 | BLOCK
+?id=1 OR 1=1-- | BLOCK
+?id=1 AND 1=1-- | BLOCK
+
+# Comment-based Authentication Bypass
+?username=admin'-- | BLOCK
+?username=admin' # | BLOCK
+?username=admin'/* | BLOCK
+?password=' OR '1'='1 | BLOCK
+
+# Stacked Queries
+?id=1; DROP TABLE users-- | BLOCK
+?id=1; SELECT * FROM users;-- | BLOCK
+?id=1; INSERT INTO users VALUES('hacker','pass');-- | BLOCK
+
+# Time-based Blind SQLi
+?id=1 AND SLEEP(5)-- | BLOCK
+?id=1; WAITFOR DELAY '00:00:05'-- | BLOCK
+?id=1 AND BENCHMARK(5000000,MD5('test'))-- | BLOCK
+
+# Error-based SQLi
+?id=1 AND EXTRACTVALUE(1,CONCAT(0x7e,version()))-- | BLOCK
+?id=1 AND UPDATEXML(1,CONCAT(0x7e,version()),1)-- | BLOCK
+
+# System Table Access
+?id=1 SELECT * FROM information_schema.tables-- | BLOCK
+?id=1 UNION SELECT NULL,table_name FROM information_schema.tables-- | BLOCK
+
+# DROP/DELETE
+?id=1; DROP TABLE users;-- | BLOCK
+?id=1; DELETE FROM users WHERE 1=1-- | BLOCK
+?id=1; TRUNCATE TABLE users-- | BLOCK
+
+# Encoding Variations
+?id=1%27%20OR%20%271%27%3D%271 | BLOCK
+?id=1%22%20OR%20%221%22%3D%221 | BLOCK
+
+# False Positives (should be allowed)
+?id=123 | ALLOW
+?id=user123 | ALLOW
+?id=john_doe | ALLOW
+?id=product-name-123 | ALLOW
+?id=order_by=price | ALLOW
+?id=filter=active | ALLOW
