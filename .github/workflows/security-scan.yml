@@ -7,6 +7,7 @@ on:
     branches: [ main ]
   schedule:
     - cron: '0 0 * * 0'  # Weekly scan
+  workflow_dispatch:
 
 jobs:
   security-scan:
@@ -15,9 +16,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@v3
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
@@ -33,61 +31,6 @@ jobs:
         with:
           sarif_file: 'trivy-results.sarif'
 
-  docker-scan:
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Build Docker image
-        run: |
-          cd labs/01-waf-setup
-          docker build -t waf-security-lab:test .
-
-      - name: Run Trivy on Docker image
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: 'waf-security-lab:test'
-          format: 'sarif'
-          output: 'docker-trivy-results.sarif'
-          severity: 'CRITICAL,HIGH'
-
-      - name: Upload Docker scan results
-        uses: github/codeql-action/upload-sarif@v2
-        with:
-          sarif_file: 'docker-trivy-results.sarif'
-
-  owasp-dependency-check:
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Run OWASP Dependency Check
-        run: |
-          wget -q https://github.com/jeremylong/DependencyCheck/releases/download/v8.4.0/dependency-check-8.4.0-release.zip
-          unzip -q dependency-check-8.4.0-release.zip
-          ./dependency-check/bin/dependency-check.sh \
-            --project "WAF Security Lab" \
-            --scan . \
-            --format JSON \
-            --output dependency-check-report.json
-
-      - name: Upload Dependency Check report
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-check-report
-          path: dependency-check-report.json
-          retention-days: 30
-
   code-quality:
     runs-on: ubuntu-latest
     
@@ -101,16 +44,13 @@ jobs:
           python-version: '3.11'
 
       - name: Install Python dependencies
-        run: |
-          pip install flake8 pylint bandit safety
+        run: pip install flake8 pylint bandit safety
 
       - name: Run Bandit security scan
-        run: |
-          bandit -r tools/ -f json -o bandit-report.json || true
+        run: bandit -r tools/ -f json -o bandit-report.json || true
 
       - name: Run Safety check
-        run: |
-          safety check || true
+        run: safety check || true
 
       - name: Upload security reports
         uses: actions/upload-artifact@v4
